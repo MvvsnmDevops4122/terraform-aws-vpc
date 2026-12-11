@@ -39,7 +39,7 @@ resource "aws_internet_gateway" "main" {
     var.igw_tags,
     local.common_tags,
     {
-      Name = local.common_name
+      Name = local.common_name # roboshop-dev
     }
   )
 }
@@ -66,11 +66,11 @@ resource "aws_internet_gateway" "main" {
 # instances launched in this subnet.
 
 resource "aws_subnet" "public" {
-  count                   = length(var.public_subnet_cidr)
-  vpc_id                  = aws_vpc.main.id
+  count                   = length(var.public_subnet_cidr) # Number of public subnets to create.
+  vpc_id                  = aws_vpc.main.id                # Associate the subnet with the VPC.
   cidr_block              = var.public_subnet_cidr[count.index]
   availability_zone       = local.azs_names[count.index]
-  map_public_ip_on_launch = true
+  map_public_ip_on_launch = true # Automatically assign public IPs to instances in this subnet.
 
   tags = merge(
     var.public_subnet_tags,
@@ -169,7 +169,7 @@ resource "aws_db_subnet_group" "default" {
 # The VPC local route is automatically added by AWS.
 
 resource "aws_route_table" "public-rt" {
-  vpc_id = aws_vpc.main.id
+  vpc_id = aws_vpc.main.id # Associate the route table with the VPC.
 
   tags = merge(
     var.public_route_table_tags,
@@ -240,7 +240,7 @@ resource "aws_route_table" "database-rt" {
 # route_table_id -> ID of the Public Route Table.
 
 resource "aws_route_table_association" "public-rt-association" {
-  count          = length(aws_subnet.public)
+  count          = length(aws_subnet.public)  # Number of public subnets to associate with the Public Route Table.
   subnet_id      = aws_subnet.public[count.index].id
   route_table_id = aws_route_table.public-rt.id
 }
@@ -315,7 +315,7 @@ resource "aws_eip" "nat" {
 
 resource "aws_nat_gateway" "nat-gw" {
   allocation_id = aws_eip.nat.id
-  subnet_id     = aws_subnet.public[0].id
+  subnet_id     = aws_subnet.public[0].id # Create NAT Gateway in the first public subnet.
 
   tags = merge(
     var.nat_gateway_tags,
@@ -326,7 +326,7 @@ resource "aws_nat_gateway" "nat-gw" {
     }
   )
 
-  depends_on = [aws_internet_gateway.main]
+  depends_on = [aws_internet_gateway.main] # Ensure the Internet Gateway is created before the NAT Gateway.
 }
 
 
